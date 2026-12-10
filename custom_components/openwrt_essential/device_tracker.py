@@ -34,6 +34,12 @@ class Presenca(EntidadeCliente, ScannerEntity):
     def unique_id(self) -> str | None:
         return self._attr_unique_id
 
+    # O ScannerEntity desativa o rastreador quando o MAC não casa com um
+    # dispositivo já existente; aqui a presença é o objetivo da integração.
+    @property
+    def entity_registry_enabled_default(self) -> bool:
+        return True
+
     @property
     def source_type(self) -> SourceType:
         return SourceType.ROUTER

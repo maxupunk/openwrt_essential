@@ -57,6 +57,7 @@ class CoordenadorRede(DataUpdateCoordinator[EstadoRede]):
                          update_interval=timedelta(seconds=intervalo))
         self.aparelhos: dict[str, AparelhoOpenWrt] = {CHAVE_ROTEADOR: conexao.aparelho(hass, dict(entry.data))}
         self.nomes_subentradas: dict[str, str] = {}
+        self.id_dispositivo_roteador: str | None = None  # preenchido no setup, antes das plataformas
         for sub in entry.subentries.values():
             if sub.subentry_type == SUBENTRADA_AP:
                 self.aparelhos[sub.subentry_id] = conexao.aparelho(hass, dict(sub.data))

@@ -10,7 +10,7 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "custom_components", "openwrt_local"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "custom_components", "openwrt_essential"))
 
 from api import cripto, modelo, provisionamento  # noqa: E402
 from api.openwrt import AparelhoOpenWrt  # noqa: E402

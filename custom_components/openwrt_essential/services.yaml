@@ -18,7 +18,7 @@ reservar_ip:
       required: false
       selector:
         config_entry:
-          integration: openwrt_local
+          integration: openwrt_essential
 remover_reserva:
   fields:
     mac:
@@ -30,4 +30,4 @@ remover_reserva:
       required: false
       selector:
         config_entry:
-          integration: openwrt_local
+          integration: openwrt_essential

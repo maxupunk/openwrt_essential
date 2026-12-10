@@ -184,7 +184,7 @@
   "issues": {
     "ap_sem_acesso": {
       "title": "Access point {ap} has no access",
-      "description": "The dedicated Home Assistant access to access point {ap} was refused. In Settings → Devices & services → OpenWrt Local, open the access point and use \"Reconfigure\" to recreate it."
+      "description": "The dedicated Home Assistant access to access point {ap} was refused. In Settings → Devices & services → OpenWrt Essential, open the access point and use \"Reconfigure\" to recreate it."
     }
   },
   "exceptions": {

@@ -1,10 +1,10 @@
-"""Constantes da integração OpenWrt Local."""
+"""Constantes da integração OpenWrt Essential."""
 from __future__ import annotations
 
 from datetime import timedelta
 
-DOMAIN = "openwrt_local"
-TITULO = "OpenWrt Local"
+DOMAIN = "openwrt_essential"
+TITULO = "OpenWrt Essential"
 
 # dados da entrada / subentrada
 CONF_HOST = "host"

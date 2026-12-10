@@ -1,4 +1,4 @@
-"""OpenWrt Local: presença, Wi-Fi por AP, reservas de IP e estado dos aparelhos via ubus."""
+"""OpenWrt Essential: presença, Wi-Fi por AP, reservas de IP e estado dos aparelhos via ubus."""
 from __future__ import annotations
 
 import ipaddress
@@ -12,8 +12,9 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 
 from .api.modelo import normalizar_mac
 from .api.ubus import ErroUbus
-from .const import DOMAIN, SERVICO_REMOVER, SERVICO_RESERVAR
+from .const import CHAVE_ROTEADOR, DOMAIN, SERVICO_REMOVER, SERVICO_RESERVAR
 from .coordinator import ConfigOpenWrt, CoordenadorRede
+from .entity import id_dispositivo
 
 PLATAFORMAS = [Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.SENSOR, Platform.SWITCH]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -29,9 +30,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigOpenWrt) -> bool:
     await coord.async_carregar()
     await coord.async_config_entry_first_refresh()
     entry.runtime_data = coord
+    _registrar_roteador(hass, entry, coord)
     entry.async_on_unload(entry.add_update_listener(_recarregar))
     await hass.config_entries.async_forward_entry_setups(entry, PLATAFORMAS)
     return True
+
+
+def _registrar_roteador(hass: HomeAssistant, entry: ConfigOpenWrt, coord: CoordenadorRede) -> None:
+    """Registra o roteador antes das plataformas: os APs apontam para ele (via_device_id)."""
+    estado = coord.estado(CHAVE_ROTEADOR)
+    disp = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={id_dispositivo(entry.entry_id, CHAVE_ROTEADOR)},
+        name=estado.nome if estado else entry.title,
+        manufacturer="OpenWrt",
+        model=estado.modelo if estado else None,
+        sw_version=estado.versao if estado else None,
+        configuration_url=f"{coord.urls.get(CHAVE_ROTEADOR, '')}/cgi-bin/luci/",
+    )
+    coord.id_dispositivo_roteador = disp.id
 
 
 async def _recarregar(hass: HomeAssistant, entry: ConfigOpenWrt) -> None:

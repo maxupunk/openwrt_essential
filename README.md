@@ -1,10 +1,10 @@
-# OpenWrt Local
+# OpenWrt Essential
 
 Integração do Home Assistant para redes com roteador e pontos de acesso **OpenWrt**, falando direto com o `ubus` de cada aparelho (sem nuvem, sem pacotes extras nos roteadores).
 
 - **Presença**: um rastreador por aparelho da rede (Wi-Fi em qualquer AP, ou cabo pelo ARP do roteador), com tempo de ausência configurável para não oscilar.
 - **Wi-Fi por ponto de acesso**: em qual AP, SSID e banda cada cliente está, sinal em dBm, qualidade em %, taxas de RX/TX e há quanto tempo está conectado. Em roaming, vale o AP de melhor sinal.
-- **IP fixo**: chave "IP fixo" em cada aparelho (cria/remove a reserva DHCP no roteador) e os serviços `openwrt_local.reservar_ip` / `openwrt_local.remover_reserva` para escolher outro IP.
+- **IP fixo**: chave "IP fixo" em cada aparelho (cria/remove a reserva DHCP no roteador) e os serviços `openwrt_essential.reservar_ip` / `openwrt_essential.remover_reserva` para escolher outro IP.
 - **Estado de cada roteador/AP**: CPU (%), carga, memória, armazenamento (root e tmp), temperatura (quando o aparelho tem sensor), ligado desde, firmware/kernel, clientes Wi-Fi por rede, aparelhos em casa, WAN conectada e IP da WAN.
 
 ## Credenciais: a senha do administrador não é guardada
@@ -27,13 +27,13 @@ A conexão usa HTTPS quando o aparelho oferece (o certificado autoassinado do Op
 
 ## Instalação
 
-**HACS / Marketplace:** adicione este repositório como *Integração* em *Repositórios personalizados* e instale **OpenWrt Local**.
+**HACS / Marketplace:** adicione este repositório como *Integração* em *Repositórios personalizados* e instale **OpenWrt Essential**.
 
-**Manual:** copie `custom_components/openwrt_local` para `<config>/custom_components/` e reinicie o Home Assistant.
+**Manual:** copie `custom_components/openwrt_essential` para `<config>/custom_components/` e reinicie o Home Assistant.
 
 ## Configuração
 
-1. **Configurações → Dispositivos e serviços → Adicionar integração → OpenWrt Local.**
+1. **Configurações → Dispositivos e serviços → Adicionar integração → OpenWrt Essential.**
 2. Informe o roteador principal (o servidor DHCP), o usuário administrador (normalmente `root`) e a senha.
 3. Na integração, use **Adicionar ponto de acesso**. A lista já sugere os aparelhos OpenWrt encontrados na rede.
 

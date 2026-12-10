@@ -51,11 +51,13 @@ def montar_acl(escrever_dhcp: bool) -> dict[str, Any]:
         "file": {
             "/proc/net/arp": ["read"],
             "/proc/stat": ["read"],
+            # o rpcd confere o caminho real: /sys/class/thermal/* é link simbólico
             "/sys/class/thermal/thermal_zone0/temp": ["read"],
+            "/sys/devices/virtual/thermal/thermal_zone0/temp": ["read"],
         },
     }
     grupo: dict[str, Any] = {
-        "description": "Home Assistant (openwrt_local): leitura da rede e reservas de IP",
+        "description": "Home Assistant (openwrt_essential): leitura da rede e reservas de IP",
         "read": leitura,
     }
     if escrever_dhcp:

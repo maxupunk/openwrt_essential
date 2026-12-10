@@ -184,7 +184,7 @@
   "issues": {
     "ap_sem_acesso": {
       "title": "Ponto de acesso {ap} sem acesso",
-      "description": "O acesso dedicado do Home Assistant ao ponto de acesso {ap} foi recusado. Em Configurações → Dispositivos e serviços → OpenWrt Local, abra o ponto de acesso e use \"Reconfigurar\" para recriá-lo."
+      "description": "O acesso dedicado do Home Assistant ao ponto de acesso {ap} foi recusado. Em Configurações → Dispositivos e serviços → OpenWrt Essential, abra o ponto de acesso e use \"Reconfigurar\" para recriá-lo."
     }
   },
   "exceptions": {

@@ -36,7 +36,7 @@ class EntidadeAparelho(CoordinatorEntity[CoordenadorRede]):
             model=estado.modelo if estado else None,
             sw_version=estado.versao if estado else None,
             configuration_url=f"{coord.urls.get(chave, '')}/cgi-bin/luci/",
-            via_device=None if chave == CHAVE_ROTEADOR else id_dispositivo(entry.entry_id, CHAVE_ROTEADOR),
+            via_device_id=None if chave == CHAVE_ROTEADOR else coord.id_dispositivo_roteador,
         )
 
     @property
@@ -64,7 +64,6 @@ class EntidadeCliente(CoordinatorEntity[CoordenadorRede]):
         self._attr_device_info = DeviceInfo(
             connections={(CONNECTION_NETWORK_MAC, mac)},
             name=(conhecido.nome if conhecido and conhecido.nome else mac.upper()),
-            via_device=id_dispositivo(entry.entry_id, CHAVE_ROTEADOR),
         )
 
     @property
