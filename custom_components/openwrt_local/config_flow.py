@@ -117,7 +117,8 @@ class OpenWrtConfigFlow(ConfigFlow, domain=DOMAIN):
         erros: dict[str, str] = {}
         if user_input is not None:
             host = user_input[CONF_HOST].strip()
-            await self.async_set_unique_id(_host_id(host))
+            # sem raise_on_progress: um formulário abandonado não bloqueia uma nova tentativa
+            await self.async_set_unique_id(_host_id(host), raise_on_progress=False)
             self._abort_if_unique_id_configured()
             try:
                 dados, placa = await provisionar_aparelho(
