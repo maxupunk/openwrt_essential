@@ -28,6 +28,7 @@ from homeassistant.helpers import selector
 
 from . import conexao
 from .api.provisionamento import USUARIO_HA, provisionar
+from .api.ssh import SshIndisponivel, SshSenhaRecusada, executor_ssh
 from .api.ubus import SESSAO_ANONIMA, ErroAutenticacao, ErroConexao, ErroPermissao, ErroUbus, transporte_aiohttp
 from .const import (
     CHAVE_ROTEADOR,
@@ -66,10 +67,17 @@ async def provisionar_aparelho(hass: HomeAssistant, host: str, usuario: str, sen
     """
     try:
         url = await conexao.detectar_url(hass, host)
+        # 1) confere a senha pelo ubus (mensagem de erro clara e dados da placa)
         admin = conexao.cliente(hass, url, usuario, senha)
         await admin.entrar()
         placa = await admin.chamar("system", "board")
-        segredo = await provisionar(admin, escrever_dhcp)
+        # 2) cria o acesso dedicado por SSH, uma única vez (a API não permite)
+        segredo = await provisionar(executor_ssh(_host_id(host), usuario, senha), escrever_dhcp)
+    except SshSenhaRecusada as err:
+        raise FalhaFluxo("ssh_senha_recusada") from err
+    except SshIndisponivel as err:
+        _LOGGER.warning("SSH indisponível em %s: %s", host, err)
+        raise FalhaFluxo("ssh_indisponivel") from err
     except ErroAutenticacao as err:
         raise FalhaFluxo("invalid_auth") from err
     except ErroPermissao as err:

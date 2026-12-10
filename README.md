@@ -9,13 +9,15 @@ Integração do Home Assistant para redes com roteador e pontos de acesso **Open
 
 ## Credenciais: a senha do administrador não é guardada
 
-Na configuração, você informa o usuário e a senha de administrador **uma única vez**. A integração usa essa sessão para:
+Na configuração, você informa o usuário e a senha de administrador **uma única vez**. A integração confere a senha pelo `ubus` e abre **uma única conexão SSH** para:
 
 1. criar a ACL `/usr/share/rpcd/acl.d/homeassistant.json`, com o mínimo necessário:
    - leitura: `system` (board, info), `network.interface dump`, `iwinfo` (devices, info, assoclist), `luci-rpc` (leases e nomes), `uci` das configurações `dhcp`, `wireless` e `system`, e os arquivos `/proc/net/arp`, `/proc/stat` e o sensor de temperatura;
    - escrita: só `uci` da configuração `dhcp` (reservas de IP), e só no roteador principal. Pontos de acesso ficam somente leitura;
 2. criar o login `homeassistant` no `/etc/config/rpcd` com uma senha aleatória de 40 caracteres. O aparelho guarda apenas o hash SHA-512 (`$6$`);
-3. descartar a senha do administrador e conferir o novo acesso.
+3. recarregar o `rpcd`, fechar o SSH, descartar a senha do administrador e conferir o novo acesso pelo `ubus`.
+
+Por que SSH: pela API web (`ubus`/`rpcd`) nem o root pode gravar arquivos de ACL nem a configuração `rpcd` — o LuCI só libera alguns caminhos. Depois desse passo, o SSH não é mais usado. Requisito: login por senha do root ativo no SSH (Sistema → Administração → Acesso SSH), padrão do OpenWrt.
 
 O Home Assistant guarda somente a senha aleatória desse usuário restrito. Se ela vazar, quem a tiver consegue ler a rede e alterar reservas de IP, mas não consegue trocar senhas, regras de firewall, Wi-Fi nem instalar nada.
 
@@ -69,7 +71,8 @@ Arquitetura:
 | `api/ubus.py` | JSON-RPC do ubus, sessão e relogin; transporte HTTP injetado |
 | `api/openwrt.py` | leituras e reservas de IP de um aparelho |
 | `api/modelo.py` | modelo de dados e consolidação da rede (roaming, ARP, leases, reservas) |
-| `api/provisionamento.py` + `api/cripto.py` | usuário dedicado, ACL mínima e hash SHA-512 crypt |
+| `api/provisionamento.py` + `api/cripto.py` | script idempotente: usuário dedicado, ACL mínima e hash SHA-512 crypt |
+| `api/ssh.py` | execução única do script por SSH (sem guardar senha nem chave) |
 | `conexao.py` | fábrica única de conexões (detecta HTTPS/HTTP) |
 | `coordinator.py` | leitura paralela dos aparelhos, presença e clientes conhecidos |
 | `entity.py` | bases das entidades de aparelho e de cliente |

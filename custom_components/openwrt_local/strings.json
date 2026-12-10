@@ -46,7 +46,9 @@
       "invalid_auth": "Wrong administrator user or password.",
       "cannot_connect": "Could not reach the device ubus (HTTP/HTTPS).",
       "sem_permissao_admin": "This user cannot create accesses. Use root.",
-      "falha_provisionamento": "The device refused to create the dedicated access. See the log for details."
+      "falha_provisionamento": "The device refused to create the dedicated access. See the log for details.",
+      "ssh_senha_recusada": "The web login worked, but SSH refused the password. Enable password login for root in System → Administration → SSH Access (used only once, to create the dedicated access).",
+      "ssh_indisponivel": "Could not reach SSH (port 22). It is needed only once, to create the dedicated access."
     },
     "abort": {
       "already_configured": "This device is already configured.",
@@ -90,7 +92,9 @@
         "invalid_auth": "Wrong administrator user or password.",
         "cannot_connect": "Could not reach the device ubus (HTTP/HTTPS).",
         "sem_permissao_admin": "This user cannot create accesses. Use root.",
-        "falha_provisionamento": "The device refused to create the dedicated access. See the log for details."
+        "falha_provisionamento": "The device refused to create the dedicated access. See the log for details.",
+        "ssh_senha_recusada": "The web login worked, but SSH refused the password. Enable password login for root in System → Administration → SSH Access (used only once, to create the dedicated access).",
+        "ssh_indisponivel": "Could not reach SSH (port 22). It is needed only once, to create the dedicated access."
       },
       "abort": {
         "already_configured": "This device is already configured.",

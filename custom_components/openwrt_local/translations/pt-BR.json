@@ -46,7 +46,9 @@
       "invalid_auth": "Usuário ou senha do administrador incorretos.",
       "cannot_connect": "Não foi possível falar com o ubus do aparelho (HTTP/HTTPS).",
       "sem_permissao_admin": "Este usuário não tem permissão para criar acessos. Use o root.",
-      "falha_provisionamento": "O aparelho recusou a criação do acesso dedicado. Veja o log para detalhes."
+      "falha_provisionamento": "O aparelho recusou a criação do acesso dedicado. Veja o log para detalhes.",
+      "ssh_senha_recusada": "O login web funcionou, mas o SSH recusou a senha. Ative o login por senha do root em Sistema → Administração → Acesso SSH (usado só uma vez, para criar o acesso dedicado).",
+      "ssh_indisponivel": "Não foi possível conectar ao SSH (porta 22). Ele é usado só uma vez, para criar o acesso dedicado."
     },
     "abort": {
       "already_configured": "Este aparelho já está configurado.",
@@ -90,7 +92,9 @@
         "invalid_auth": "Usuário ou senha do administrador incorretos.",
         "cannot_connect": "Não foi possível falar com o ubus do aparelho (HTTP/HTTPS).",
         "sem_permissao_admin": "Este usuário não tem permissão para criar acessos. Use o root.",
-        "falha_provisionamento": "O aparelho recusou a criação do acesso dedicado. Veja o log para detalhes."
+        "falha_provisionamento": "O aparelho recusou a criação do acesso dedicado. Veja o log para detalhes.",
+        "ssh_senha_recusada": "O login web funcionou, mas o SSH recusou a senha. Ative o login por senha do root em Sistema → Administração → Acesso SSH (usado só uma vez, para criar o acesso dedicado).",
+        "ssh_indisponivel": "Não foi possível conectar ao SSH (porta 22). Ele é usado só uma vez, para criar o acesso dedicado."
       },
       "abort": {
         "already_configured": "Este aparelho já está configurado.",

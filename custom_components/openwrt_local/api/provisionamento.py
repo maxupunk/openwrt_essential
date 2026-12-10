@@ -8,20 +8,32 @@ guarda apenas o hash SHA-512) e uma ACL com o mínimo necessário:
   (iwinfo), leases DHCP, reservas (``uci dhcp``) e a tabela ARP;
 * escrita: somente a configuração ``dhcp`` (reservas de IP), e só no roteador.
 
+Por que por SSH: pela API (ubus/rpcd) nem o root pode gravar o arquivo de ACL
+nem a configuração ``rpcd`` — o LuCI só libera alguns caminhos. Por isso o
+provisionamento roda uma única vez por SSH (com a senha digitada no formulário)
+e, daí em diante, o HA usa só o ubus com o usuário dedicado.
+
 O acesso pode ser revogado no próprio aparelho apagando o login do
 ``/etc/config/rpcd`` e o arquivo de ACL.
 """
 from __future__ import annotations
 
 import json
+import re
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from .cripto import gerar_sal, gerar_segredo, sha512_crypt
-from .ubus import ClienteUbus, ErroUbus
 
 USUARIO_HA = "homeassistant"
 GRUPO_ACL = "homeassistant"
 ARQUIVO_ACL = "/usr/share/rpcd/acl.d/homeassistant.json"
+FIM_HEREDOC = "FIM_ACL_HOMEASSISTANT"
+
+# executa um script sh no aparelho (como administrador); erro → exceção
+Executor = Callable[[str], Awaitable[None]]
+
+_SEGURO_ASPAS_SIMPLES = re.compile(r"^[A-Za-z0-9$./_-]+$")
 
 
 def montar_acl(escrever_dhcp: bool) -> dict[str, Any]:
@@ -54,31 +66,36 @@ def montar_acl(escrever_dhcp: bool) -> dict[str, Any]:
     return {GRUPO_ACL: grupo}
 
 
-async def provisionar(admin: ClienteUbus, escrever_dhcp: bool) -> str:
+def script_provisionamento(acl: dict[str, Any], hash_senha: str) -> str:
+    """Script sh idempotente: grava a ACL, (re)cria o login e recarrega o rpcd."""
+    conteudo = json.dumps(acl, indent=1)
+    if FIM_HEREDOC in conteudo or not _SEGURO_ASPAS_SIMPLES.match(hash_senha):
+        raise ValueError("conteúdo inseguro para o script de provisionamento")
+    return "\n".join([
+        "set -e",
+        f"mkdir -p {ARQUIVO_ACL.rsplit('/', 1)[0]}",
+        f"cat > {ARQUIVO_ACL} <<'{FIM_HEREDOC}'",
+        conteudo,
+        FIM_HEREDOC,
+        f"chmod 644 {ARQUIVO_ACL}",
+        # remove logins antigos do HA (nomes reais das seções com -X)
+        f"for s in $(uci -X show rpcd | sed -n \"s/^rpcd\\.\\([^.]*\\)\\.username='{USUARIO_HA}'$/\\1/p\"); do",
+        "  uci delete rpcd.$s",
+        "done",
+        "s=$(uci add rpcd login)",
+        f"uci set rpcd.$s.username='{USUARIO_HA}'",
+        f"uci set rpcd.$s.password='{hash_senha}'",
+        f"uci add_list rpcd.$s.read='{GRUPO_ACL}'",
+        f"uci add_list rpcd.$s.write='{GRUPO_ACL}'",
+        "uci commit rpcd",
+        "/etc/init.d/rpcd reload",
+        "echo OK",
+        "",
+    ])
+
+
+async def provisionar(executar: Executor, escrever_dhcp: bool) -> str:
     """Cria/renova o usuário dedicado; devolve a senha gerada (para o HA guardar)."""
     segredo = gerar_segredo()
-    hash_senha = sha512_crypt(segredo, gerar_sal())
-
-    await admin.chamar("file", "write", {
-        "path": ARQUIVO_ACL,
-        "data": json.dumps(montar_acl(escrever_dhcp), indent=1),
-        "mode": 0o644,
-    })
-
-    logins = (await admin.chamar("uci", "get", {"config": "rpcd", "type": "login"}, opcional=True)).get("values") or {}
-    valores = {"username": USUARIO_HA, "password": hash_senha, "read": [GRUPO_ACL], "write": [GRUPO_ACL]}
-    existentes = [s for s, v in logins.items() if v.get("username") == USUARIO_HA]
-    if existentes:
-        await admin.chamar("uci", "set", {"config": "rpcd", "section": existentes[0], "values": valores})
-        for extra in existentes[1:]:
-            await admin.chamar("uci", "delete", {"config": "rpcd", "section": extra})
-    else:
-        await admin.chamar("uci", "add", {"config": "rpcd", "type": "login", "values": valores})
-    await admin.chamar("uci", "commit", {"config": "rpcd"})
-
-    # o rpcd só lê arquivos de ACL ao (re)iniciar
-    try:
-        await admin.chamar("rc", "init", {"name": "rpcd", "action": "reload"})
-    except ErroUbus:
-        pass  # alguns builds não têm o objeto rc; o teste de login abaixo decide
+    await executar(script_provisionamento(montar_acl(escrever_dhcp), sha512_crypt(segredo, gerar_sal())))
     return segredo

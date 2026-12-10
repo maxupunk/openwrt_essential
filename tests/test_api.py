@@ -4,7 +4,10 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "custom_components", "openwrt_local"))
@@ -114,27 +117,73 @@ class TestClienteUbus(unittest.TestCase):
 
 
 class TestProvisionamento(unittest.TestCase):
+    """O script roda de verdade num sh, com um ``uci`` falso que registra as chamadas."""
+
+    UCI_FALSO = r"""#!/bin/sh
+echo "$*" >> "$LOG"
+case "$*" in
+  "-X show rpcd") cat "$RPCD" ;;
+  "add rpcd login") echo cfgnovo ;;
+esac
+"""
+
+    def _executar(self, rpcd_atual: str):
+        pasta = tempfile.mkdtemp()
+        bin_ = os.path.join(pasta, "bin")
+        os.makedirs(bin_)
+        for nome, corpo in (("uci", self.UCI_FALSO), ("rpcd", "#!/bin/sh\necho rpcd \"$*\" >> \"$LOG\"\n")):
+            with open(os.path.join(bin_, nome), "w", newline="\n") as f:
+                f.write(corpo)
+        with open(os.path.join(pasta, "rpcd.txt"), "w", newline="\n") as f:
+            f.write(rpcd_atual)
+        scripts: list[str] = []
+
+        async def executar(script: str) -> None:
+            scripts.append(script)
+            local = (script.replace(provisionamento.ARQUIVO_ACL.rsplit("/", 1)[0], pasta.replace("\\", "/") + "/acl")
+                     .replace("/etc/init.d/rpcd", "sh bin/rpcd"))
+            env = dict(os.environ, LOG="log.txt", RPCD="rpcd.txt", PATH="bin" + os.pathsep + os.environ["PATH"])
+            r = subprocess.run([SH, "-c", "chmod +x bin/*; export PATH=\"$PWD/bin:$PATH\"; sh -s"], input=local,
+                               cwd=pasta, env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+        segredo = rodar(provisionamento.provisionar(executar, escrever_dhcp=self.escrever))
+        with open(os.path.join(pasta, "log.txt")) as f:
+            log = f.read().splitlines()
+        with open(os.path.join(pasta, "acl", "homeassistant.json")) as f:
+            acl = json.load(f)["homeassistant"]
+        return segredo, scripts[0], log, acl
+
+    @unittest.skipUnless(shutil.which("sh"), "sem sh")
     def test_cria_usuario_e_acl_minima(self):
-        r = RoteadorFalso()
-        admin = ClienteUbus(r, "root", "admin")
-        segredo = rodar(provisionamento.provisionar(admin, escrever_dhcp=True))
-        login = next(iter(r.uci["rpcd"].values()))
-        self.assertEqual(login["username"], "homeassistant")
-        self.assertTrue(login["password"].startswith("$6$"))
-        self.assertNotIn(segredo, json.dumps(r.uci))  # o aparelho só guarda o hash
-        acl = json.loads(r.arquivos[provisionamento.ARQUIVO_ACL])["homeassistant"]
+        self.escrever = True
+        segredo, script, log, acl = self._executar("rpcd.cfg01=login\nrpcd.cfg01.username='root'\n")
+        self.assertNotIn(segredo, script)  # o aparelho só recebe o hash
+        self.assertIn("set rpcd.cfgnovo.username=homeassistant", log)
+        senha = next(l for l in log if l.startswith("set rpcd.cfgnovo.password="))
+        self.assertTrue(senha.split("=", 1)[1].startswith("$6$"))
+        self.assertFalse(any(l.startswith("delete") for l in log))  # o root fica intacto
+        self.assertIn("commit rpcd", log)
+        self.assertIn("rpcd reload", log)
         self.assertEqual(acl["write"]["uci"], ["dhcp"])
         self.assertNotIn("*", json.dumps(acl))
-        self.assertIn(("rc", "init", {"name": "rpcd", "action": "reload"}), r.chamadas)
 
-    def test_reprovisionar_nao_duplica_e_ap_so_le(self):
-        r = RoteadorFalso()
-        admin = ClienteUbus(r, "root", "admin")
-        rodar(provisionamento.provisionar(admin, escrever_dhcp=False))
-        rodar(provisionamento.provisionar(admin, escrever_dhcp=False))
-        self.assertEqual(len(r.uci["rpcd"]), 1)
-        acl = json.loads(r.arquivos[provisionamento.ARQUIVO_ACL])["homeassistant"]
+    @unittest.skipUnless(shutil.which("sh"), "sem sh")
+    def test_reprovisionar_remove_antigos_e_ap_so_le(self):
+        self.escrever = False
+        atual = ("rpcd.cfg01=login\nrpcd.cfg01.username='root'\n"
+                 "rpcd.cfg02=login\nrpcd.cfg02.username='homeassistant'\n"
+                 "rpcd.cfg03=login\nrpcd.cfg03.username='homeassistant'\n")
+        _, _, log, acl = self._executar(atual)
+        self.assertEqual([l for l in log if l.startswith("delete")], ["delete rpcd.cfg02", "delete rpcd.cfg03"])
         self.assertNotIn("write", acl)
+
+    def test_recusa_conteudo_inseguro(self):
+        with self.assertRaises(ValueError):
+            provisionamento.script_provisionamento({}, "$6$x'; reboot; '")
+
+
+SH = shutil.which("sh") or "sh"
 
 
 ASSOC_2G = {"results": [
