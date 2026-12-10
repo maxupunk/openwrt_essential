@@ -1,0 +1,33 @@
+reservar_ip:
+  fields:
+    mac:
+      required: true
+      example: "aa:bb:cc:dd:ee:ff"
+      selector:
+        text:
+    ip:
+      required: false
+      example: "10.0.0.50"
+      selector:
+        text:
+    nome:
+      required: false
+      selector:
+        text:
+    rede:
+      required: false
+      selector:
+        config_entry:
+          integration: openwrt_local
+remover_reserva:
+  fields:
+    mac:
+      required: true
+      example: "aa:bb:cc:dd:ee:ff"
+      selector:
+        text:
+    rede:
+      required: false
+      selector:
+        config_entry:
+          integration: openwrt_local

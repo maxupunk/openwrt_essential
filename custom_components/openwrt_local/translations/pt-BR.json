@@ -1,0 +1,232 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar ao roteador OpenWrt",
+        "description": "Informe o roteador principal (o que distribui os IPs por DHCP). A senha do administrador é usada uma única vez para criar no roteador um usuário próprio do Home Assistant, com senha aleatória e só as permissões necessárias; depois ela é descartada. Os pontos de acesso são adicionados em seguida, na própria integração.",
+        "data": {
+          "host": "Endereço do roteador",
+          "usuario": "Usuário administrador",
+          "senha": "Senha do administrador"
+        },
+        "data_description": {
+          "host": "IP ou nome do aparelho OpenWrt (ex.: 10.0.0.1). HTTPS é usado quando disponível.",
+          "usuario": "Normalmente root. Usado só agora para criar o acesso do Home Assistant.",
+          "senha": "Não é guardada: serve apenas para criar o usuário dedicado \"homeassistant\" com permissões mínimas."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Renovar o acesso ao {host}",
+        "description": "O acesso dedicado do Home Assistant foi recusado (senha trocada ou usuário removido). Informe o administrador uma vez para recriá-lo.",
+        "data": {
+          "usuario": "Usuário administrador",
+          "senha": "Senha do administrador"
+        },
+        "data_description": {
+          "usuario": "Normalmente root. Usado só agora para criar o acesso do Home Assistant.",
+          "senha": "Não é guardada: serve apenas para criar o usuário dedicado \"homeassistant\" com permissões mínimas."
+        }
+      },
+      "reconfigure": {
+        "title": "Alterar o roteador",
+        "description": "Para trocar o endereço, o acesso dedicado é recriado no aparelho informado.",
+        "data": {
+          "host": "Endereço do roteador",
+          "usuario": "Usuário administrador",
+          "senha": "Senha do administrador"
+        },
+        "data_description": {
+          "host": "IP ou nome do aparelho OpenWrt (ex.: 10.0.0.1). HTTPS é usado quando disponível.",
+          "usuario": "Normalmente root. Usado só agora para criar o acesso do Home Assistant.",
+          "senha": "Não é guardada: serve apenas para criar o usuário dedicado \"homeassistant\" com permissões mínimas."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Usuário ou senha do administrador incorretos.",
+      "cannot_connect": "Não foi possível falar com o ubus do aparelho (HTTP/HTTPS).",
+      "sem_permissao_admin": "Este usuário não tem permissão para criar acessos. Use o root.",
+      "falha_provisionamento": "O aparelho recusou a criação do acesso dedicado. Veja o log para detalhes."
+    },
+    "abort": {
+      "already_configured": "Este aparelho já está configurado.",
+      "reauth_successful": "Acesso renovado.",
+      "reconfigure_successful": "Configuração atualizada."
+    }
+  },
+  "config_subentries": {
+    "ponto_de_acesso": {
+      "step": {
+        "user": {
+          "title": "Adicionar ponto de acesso",
+          "description": "Pontos de acesso OpenWrt encontrados na rede: {encontrados}. Escolha um (ou digite o endereço). Ele recebe um acesso dedicado só de leitura; a senha do administrador não é guardada.",
+          "data": {
+            "host": "Endereço do ponto de acesso",
+            "usuario": "Usuário administrador",
+            "senha": "Senha do administrador"
+          },
+          "data_description": {
+            "host": "IP ou nome do aparelho OpenWrt (ex.: 10.0.0.1). HTTPS é usado quando disponível.",
+            "usuario": "Normalmente root. Usado só agora para criar o acesso do Home Assistant.",
+            "senha": "Não é guardada: serve apenas para criar o usuário dedicado \"homeassistant\" com permissões mínimas."
+          }
+        },
+        "reconfigure": {
+          "title": "Reconfigurar ponto de acesso",
+          "description": "Pontos de acesso OpenWrt encontrados na rede: {encontrados}. Escolha um (ou digite o endereço). Ele recebe um acesso dedicado só de leitura; a senha do administrador não é guardada.",
+          "data": {
+            "host": "Endereço do ponto de acesso",
+            "usuario": "Usuário administrador",
+            "senha": "Senha do administrador"
+          },
+          "data_description": {
+            "host": "IP ou nome do aparelho OpenWrt (ex.: 10.0.0.1). HTTPS é usado quando disponível.",
+            "usuario": "Normalmente root. Usado só agora para criar o acesso do Home Assistant.",
+            "senha": "Não é guardada: serve apenas para criar o usuário dedicado \"homeassistant\" com permissões mínimas."
+          }
+        }
+      },
+      "error": {
+        "invalid_auth": "Usuário ou senha do administrador incorretos.",
+        "cannot_connect": "Não foi possível falar com o ubus do aparelho (HTTP/HTTPS).",
+        "sem_permissao_admin": "Este usuário não tem permissão para criar acessos. Use o root.",
+        "falha_provisionamento": "O aparelho recusou a criação do acesso dedicado. Veja o log para detalhes."
+      },
+      "abort": {
+        "already_configured": "Este aparelho já está configurado.",
+        "reconfigure_successful": "Configuração atualizada."
+      },
+      "entry_type": "Ponto de acesso",
+      "initiate_flow": {
+        "user": "Adicionar ponto de acesso",
+        "reconfigure": "Reconfigurar ponto de acesso"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções",
+        "description": "Ajustes de presença e de leitura da rede.",
+        "data": {
+          "considerar_ausente_s": "Considerar ausente após",
+          "intervalo_s": "Intervalo de leitura",
+          "rastrear_novos": "Rastrear novos aparelhos automaticamente"
+        },
+        "data_description": {
+          "considerar_ausente_s": "Tempo sem ver o aparelho (Wi-Fi ou cabo) até marcá-lo fora de casa. Evita oscilação de celulares que dormem o Wi-Fi.",
+          "intervalo_s": "De quanto em quanto tempo os aparelhos OpenWrt são consultados.",
+          "rastrear_novos": "Cria rastreador de presença, sinal e IP fixo para cada aparelho que se conectar. Desligado, só os já conhecidos continuam."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "clientes_wifi": {
+        "name": "Clientes Wi-Fi"
+      },
+      "clientes_rede": {
+        "name": "Aparelhos em casa"
+      },
+      "cpu": {
+        "name": "CPU"
+      },
+      "carga": {
+        "name": "Carga"
+      },
+      "memoria": {
+        "name": "Memória"
+      },
+      "memoria_livre": {
+        "name": "Memória livre"
+      },
+      "disco": {
+        "name": "Armazenamento"
+      },
+      "tmp": {
+        "name": "Memória temporária (tmp)"
+      },
+      "temperatura": {
+        "name": "Temperatura"
+      },
+      "ligado_desde": {
+        "name": "Ligado desde"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "ip_wan": {
+        "name": "IP da WAN"
+      },
+      "sinal": {
+        "name": "Sinal Wi-Fi"
+      }
+    },
+    "switch": {
+      "ip_fixo": {
+        "name": "IP fixo"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      },
+      "wan": {
+        "name": "Internet (WAN)"
+      }
+    }
+  },
+  "issues": {
+    "ap_sem_acesso": {
+      "title": "Ponto de acesso {ap} sem acesso",
+      "description": "O acesso dedicado do Home Assistant ao ponto de acesso {ap} foi recusado. Em Configurações → Dispositivos e serviços → OpenWrt Local, abra o ponto de acesso e use \"Reconfigurar\" para recriá-lo."
+    }
+  },
+  "exceptions": {
+    "sem_roteador": {
+      "message": "Nenhuma rede OpenWrt configurada."
+    },
+    "sem_ip": {
+      "message": "O IP de {mac} não é conhecido; informe o IP."
+    }
+  },
+  "services": {
+    "reservar_ip": {
+      "name": "Reservar IP",
+      "description": "Fixa o IP de um aparelho no DHCP do roteador.",
+      "fields": {
+        "mac": {
+          "name": "MAC",
+          "description": "Endereço MAC do aparelho."
+        },
+        "ip": {
+          "name": "IP",
+          "description": "IP a reservar. Vazio = o IP atual."
+        },
+        "nome": {
+          "name": "Nome",
+          "description": "Nome DNS (vazio = nome atual)."
+        },
+        "rede": {
+          "name": "Rede",
+          "description": "Só se houver mais de uma rede OpenWrt."
+        }
+      }
+    },
+    "remover_reserva": {
+      "name": "Remover reserva de IP",
+      "description": "Remove o IP fixo de um aparelho.",
+      "fields": {
+        "mac": {
+          "name": "MAC",
+          "description": "Endereço MAC do aparelho."
+        },
+        "rede": {
+          "name": "Rede",
+          "description": "Só se houver mais de uma rede OpenWrt."
+        }
+      }
+    }
+  }
+}

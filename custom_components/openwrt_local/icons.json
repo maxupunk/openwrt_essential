@@ -1,0 +1,29 @@
+{
+  "entity": {
+    "sensor": {
+      "clientes_wifi": {"default": "mdi:wifi"},
+      "clientes_rede": {"default": "mdi:account-network"},
+      "cpu": {"default": "mdi:cpu-64-bit"},
+      "carga": {"default": "mdi:gauge"},
+      "memoria": {"default": "mdi:memory"},
+      "memoria_livre": {"default": "mdi:memory"},
+      "disco": {"default": "mdi:harddisk"},
+      "tmp": {"default": "mdi:folder-clock"},
+      "ligado_desde": {"default": "mdi:clock-start"},
+      "firmware": {"default": "mdi:package-variant-closed"},
+      "ip_wan": {"default": "mdi:ip-network"},
+      "sinal": {"default": "mdi:wifi-strength-2"}
+    },
+    "switch": {
+      "ip_fixo": {"default": "mdi:ip", "state": {"on": "mdi:pin", "off": "mdi:pin-off"}}
+    },
+    "binary_sensor": {
+      "online": {"default": "mdi:router-wireless"},
+      "wan": {"default": "mdi:web"}
+    }
+  },
+  "services": {
+    "reservar_ip": {"service": "mdi:pin"},
+    "remover_reserva": {"service": "mdi:pin-off"}
+  }
+}
